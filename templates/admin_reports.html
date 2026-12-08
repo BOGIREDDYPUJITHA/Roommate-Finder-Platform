@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Reports | Roommate Match{% endblock %}
+{% block content %}
+<section class="admin-page"><div class="admin-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>Community <em>reports.</em></h1><p>Review safety reports submitted by members.</p></div><a class="text-link" href="{{ url_for('admin_dashboard') }}">← Admin overview</a></div>
+<div class="admin-report-list">{% for report in reports %}<article class="admin-report"><div><span class="admin-status status-{{ report.status }}">{{ report.status }}</span><h2>{{ report.reason }}</h2><p>{{ report.details or 'No additional details provided.' }}</p><small>Reported by {{ report.reporter_name }} · About {{ report.reported_name }} · {{ report.created_at }}</small></div>{% if report.status == 'open' %}<form method="post" action="{{ url_for('admin_resolve_report', report_id=report.id) }}"><button class="button" type="submit">Mark resolved</button></form>{% endif %}</article>{% else %}<div class="empty-state"><span>✓</span><h2>No reports to review.</h2><p>New reports will appear here.</p></div>{% endfor %}</div></section>
+{% endblock %}

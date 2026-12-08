@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Messages | Roommate Match{% endblock %}
+{% block content %}
+<section class="inbox-page">
+    <div class="page-heading"><p class="eyebrow">ONE GOOD CONVERSATION</p><h1>Your <em>messages.</em></h1><p>Connect with people as you find your next place.</p></div>
+    <div class="conversation-list">
+        {% for conversation in conversations %}
+        <a class="conversation-row" href="{{ url_for('chat', user_id=conversation.id) }}">
+            <img class="conversation-avatar" src="{{ image_source(conversation.avatar_url) }}" alt="">
+            <span class="conversation-copy"><strong>{{ conversation.name }}</strong><span>{{ conversation.latest_message }}</span></span>
+            <span class="conversation-meta"><small>{{ conversation.latest_at }}</small>{% if conversation.unread_count %}<b class="unread-badge">{{ conversation.unread_count }}</b>{% endif %}</span>
+        </a>
+        {% else %}
+        <div class="empty-state"><span>✉</span><h2>No conversations yet.</h2><p>Find a roommate and start with a friendly hello.</p><a class="button" href="{{ url_for('find_roommates') }}">Meet roommates <span aria-hidden="true">↗</span></a></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

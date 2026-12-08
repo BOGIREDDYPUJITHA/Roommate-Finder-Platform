@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+{% block title %}Create account | Roommate Match{% endblock %}
+{% block content %}
+<section class="auth-shell auth-shell-register">
+    <div class="auth-photo auth-photo-register" role="img" aria-label="A shared dining space set for friends"></div>
+    <div class="auth-panel">
+        <p class="eyebrow">MAKE YOURSELF AT HOME</p>
+        <h1>Find your <em>people.</em></h1>
+        <p class="auth-intro">Add a few details to get started. Your health or accessibility note is optional and private.</p>
+        <form class="form-stack" method="post" action="{{ url_for('register') }}">
+            <label>Full name<input type="text" name="name" placeholder="Your name" autocomplete="name" required></label>
+            <label>Email address<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required></label>
+            <div class="form-pair">
+                <label>Mobile number<input type="tel" name="phone" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" required></label>
+                <label>Age<input type="number" name="age" min="18" max="100" placeholder="18 or older" required></label>
+            </div>
+            <div class="form-pair">
+                <label>City<input type="text" name="city" placeholder="Where are you looking?" autocomplete="address-level2" required></label>
+                <label>Occupation <span class="optional">Optional</span><input type="text" name="occupation" placeholder="Student, designer..."></label>
+            </div>
+            <div class="form-pair">
+                <label>Gender<select name="gender" required><option value="">Choose an option</option><option value="Male">Male</option><option value="Female">Female</option><option value="Non-binary">Non-binary</option><option value="Prefer not to say">Prefer not to say</option></select></label>
+                <label>Religion <span class="optional">Optional</span><select name="religion"><option value="">Prefer not to share</option><option value="Hindu">Hindu</option><option value="Muslim">Muslim</option><option value="Christian">Christian</option><option value="Sikh">Sikh</option><option value="Buddhist">Buddhist</option><option value="Jain">Jain</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option></select></label>
+            </div>
+            <label>Health or accessibility notes <span class="optional">Optional</span><textarea name="health_notes" rows="3" placeholder="Share only what would help us support a comfortable living arrangement."></textarea></label>
+            <p class="form-note">This note is private to your account. Avoid including detailed medical information.</p>
+            <div class="form-pair">
+                <label>Password<input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required></label>
+                <label>Confirm password<input type="password" name="confirm_password" placeholder="Repeat password" autocomplete="new-password" required></label>
+            </div>
+            <label>I am a<select name="role" required><option value="">Choose your role</option><option value="student">Student</option><option value="professional">Working professional</option><option value="owner">Property owner</option></select></label>
+            <button class="button auth-submit" type="submit">Create account <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

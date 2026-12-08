@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+{% block title %}Log in | Roommate Match{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-photo auth-photo-login" role="img" aria-label="A calm, sunlit living room"></div>
+    <div class="auth-panel">
+        <p class="eyebrow">YOUR NEXT CHAPTER</p>
+        <h1>Welcome <em>back.</em></h1>
+        <p class="auth-intro">Sign in to pick up where you left off.</p>
+        <form class="form-stack" method="post" action="{{ url_for('login') }}">
+            <label>Email address<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required></label>
+            <label>Password<input type="password" name="password" placeholder="Your password" autocomplete="current-password" required></label>
+            <div class="form-options"><label class="check-label"><input type="checkbox" name="remember_me"><span>Remember me</span></label><a href="{{ url_for('forgot_password') }}">Forgot password?</a></div>
+            <button class="button auth-submit" type="submit">Log in <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="auth-switch">New to Roommate Match? <a href="{{ url_for('register') }}">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}

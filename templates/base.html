@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6f7f2">
+    <title>{% block title %}Roommate Match | Shared living, better matched{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body class="page-{{ page_class|default('standard') }}">
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="Roommate Match home">
+            <span class="brand-mark">r.</span>
+            <span class="brand-name">roommate<span>match</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation">
+            <span></span><span></span>
+        </button>
+        <nav class="main-navigation" id="main-navigation">
+            <a href="{{ url_for('home') }}#roommates">Roommates</a>
+            <a href="{{ url_for('properties') }}">Homes</a>
+            <a href="{{ url_for('home') }}#how-it-works">How it works</a>
+            <a href="{{ url_for('home') }}#about">About</a>
+            <div class="navigation-actions">
+                {% if session.get('user_id') %}
+                    <a class="nav-dashboard" href="{{ url_for('inbox') }}">Messages{% if unread_message_count %}<span class="unread-badge">{{ unread_message_count }}</span>{% endif %}</a>
+                    <a class="nav-dashboard" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    {% if session.get('user_role') == 'owner' %}<a class="nav-dashboard" href="{{ url_for('create_property') }}">List a home</a>{% endif %}
+                    {% if session.get('user_role') == 'admin' %}<a class="nav-dashboard" href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
+                    <form action="{{ url_for('logout') }}" method="post"><button class="nav-logout" type="submit">Log out</button></form>
+                {% else %}
+                    <a class="nav-login" href="{{ url_for('login') }}">Log in</a>
+                    <a class="button button-small" href="{{ url_for('register') }}">Join Roommate Match <span aria-hidden="true">↗</span></a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-stack" role="status">
+                {% for category, message in messages %}
+                    <p class="flash-message flash-{{ category }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+        <a class="brand footer-brand" href="{{ url_for('home') }}"><span class="brand-mark">r.</span><span class="brand-name">roommate<span>match</span></span></a>
+        <p>Find your people. Feel at home.</p>
+        <div class="footer-links"><a href="{{ url_for('home') }}#about">About</a><a href="{{ url_for('home') }}#contact">Contact</a><a href="mailto:support@roommatematch.com">Support</a></div>
+        <small>© 2026 Roommate Match</small>
+    </footer>
+</body>
+</html>

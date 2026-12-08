@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+{% block title %}Chat with {{ other_user.name }} | Roommate Match{% endblock %}
+{% block content %}
+<section class="chat-page" data-chat-user="{{ other_user.id }}">
+    <a class="back-link" href="{{ url_for('inbox') }}">← All messages</a>
+    <div class="chat-panel">
+        <header class="chat-header"><img src="{{ url_for('static', filename=other_user.avatar_url) if other_user.avatar_url and not other_user.avatar_url.startswith('http') else other_user.avatar_url or 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=75' }}" alt=""><div><h1>{{ other_user.name }}</h1><p id="presence-status" data-online="{{ 'true' if online else 'false' }}">{{ 'Online' if online else 'Offline' }}</p></div></header>
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
+            {% for message in messages %}<article class="chat-message {% if message.sender_id == session.get('user_id') %}my-message{% endif %}" data-message-id="{{ message.id }}"><p>{{ message.body }}</p><time>{{ message.created_at }}</time></article>{% else %}<p class="chat-empty" id="chatEmpty">Say hello to start the conversation.</p>{% endfor %}
+        </div>
+        <form class="chat-form" id="chatForm"><label class="visually-hidden" for="chatInput">Message</label><input id="chatInput" name="message" maxlength="2000" placeholder="Write a message..." autocomplete="off" required><button class="button" type="submit">Send <span aria-hidden="true">↗</span></button></form>
+    </div>
+</section>
+<script>
+(() => {
+    const page = document.querySelector(".chat-page");
+    const userId = page.dataset.chatUser;
+    const currentUserId = Number("{{ session.get('user_id') }}");
+    const messages = document.querySelector("#chatMessages");
+    const form = document.querySelector("#chatForm");
+    const input = document.querySelector("#chatInput");
+    const presence = document.querySelector("#presence-status");
+    let lastId = Math.max(0, ...Array.from(messages.querySelectorAll("[data-message-id]"), (item) => Number(item.dataset.messageId)));
+
+    const appendMessage = (message) => {
+        document.querySelector("#chatEmpty")?.remove();
+        const article = document.createElement("article");
+        article.className = `chat-message ${Number(message.sender_id) === currentUserId ? "my-message" : ""}`;
+        article.dataset.messageId = message.id;
+        const body = document.createElement("p");
+        body.textContent = message.body;
+        const time = document.createElement("time");
+        time.textContent = new Date(message.created_at.replace(" ", "T") + (message.created_at.endsWith("Z") ? "" : "Z")).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+        article.append(body, time);
+        messages.append(article);
+        lastId = Math.max(lastId, Number(message.id));
+        messages.scrollTop = messages.scrollHeight;
+    };
+
+    const pollMessages = async () => {
+        if (document.hidden) return;
+        const response = await fetch(`/api/chat/${userId}/messages?after=${lastId}`);
+        if (!response.ok) return;
+        const data = await response.json();
+        data.messages.forEach(appendMessage);
+    };
+
+    const updatePresence = async () => {
+        const response = await fetch(`/api/users/${userId}/presence`);
+        if (!response.ok) return;
+        const data = await response.json();
+        presence.textContent = data.online ? "Online" : "Offline";
+        presence.dataset.online = String(data.online);
+    };
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+        const response = await fetch(`/api/chat/${userId}/messages`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message}),
+        });
+        if (response.ok) {
+            appendMessage(await response.json());
+            input.value = "";
+        }
+    });
+
+    messages.scrollTop = messages.scrollHeight;
+    window.setInterval(pollMessages, 2500);
+    window.setInterval(updatePresence, 15000);
+})();
+</script>
+{% endblock %}

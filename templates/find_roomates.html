@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Find roommates | Roommate Match{% endblock %}
+{% block content %}
+<section class="listing-page">
+    <div class="page-heading"><p class="eyebrow">PEOPLE FIRST, ALWAYS</p><h1>Find your next <em>flatmate.</em></h1><p>Compare profile details, routines, and budget before you connect.</p></div>
+    <form class="listing-filters roommate-filters" action="{{ url_for('find_roommates') }}" method="get">
+        <label>City or preferred locality<input type="search" name="location" value="{{ location }}" placeholder="Bengaluru, Indiranagar..."></label>
+        <label>Maximum budget<select name="budget"><option value="">Any budget</option>{% for amount in [10000, 15000, 20000, 30000] %}<option value="{{ amount }}" {% if budget == amount|string %}selected{% endif %}>₹{{ '{:,}'.format(amount) }} / month</option>{% endfor %}</select></label>
+        <label>Gender preference<select name="gender"><option value="">Any</option>{% for option in ['Male', 'Female', 'Non-binary'] %}<option value="{{ option }}" {% if gender_preference == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+        <label>Food preference<select name="food"><option value="">Any</option>{% for option in ['Vegetarian', 'Vegan', 'Anything'] %}<option value="{{ option }}" {% if food_preference == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+        <button class="button" type="submit">Find people <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="results-count">{{ roommates|length }} roommate profiles{% if location %} near {{ location }}{% endif %}</p>
+    <div class="people-grid listing-people-grid">
+        {% for roommate in roommates %}
+        <article class="person-card">
+            <div class="person-image"><img src="{{ image_source(roommate.avatar_url, roommate.gender) }}" alt="{{ roommate.gender }} profile photo for {{ roommate.name }}" loading="lazy"><span class="availability-dot">{{ 'Sample profile' if roommate.is_demo else 'Member profile' }}</span></div>
+            <div class="person-details"><div class="person-topline"><h3>{{ roommate.name }}</h3>{% if roommate.score is not none %}<span class="match-score">{{ roommate.score }}% fit</span>{% endif %}</div>
+                <p class="person-role">{{ roommate.gender }} · {{ roommate.age }} · {{ roommate.occupation or 'Member' }}</p>
+                <div class="person-meta"><span>⌖ {{ roommate.city or roommate.preferred_location }}</span><span>₹{{ '{:,}'.format(roommate.monthly_budget) }}/mo</span></div>
+                <div class="person-tags"><span>{{ roommate.food_preference or 'Food flexible' }}</span><span>{{ roommate.sleeping_schedule or 'Flexible schedule' }}</span><span>{{ roommate.cleanliness_preference or 'Clean and considerate' }}</span></div>
+                <p class="person-bio">{{ roommate.bio or 'Looking for a considerate flatmate and a comfortable shared home.' }}</p>
+                {% if session.get('user_id') %}
+                    <form action="{{ url_for('toggle_favorite', item_type='roommate', item_id=roommate.id) }}" method="post"><button class="save-link" type="submit">Save {{ roommate.name }} <span aria-hidden="true">♡</span></button></form>
+                    {% if not roommate.is_demo %}<a class="save-link" href="{{ url_for('chat', user_id=roommate.id) }}">Send a message <span aria-hidden="true">↗</span></a>{% endif %}
+                    {% if not roommate.is_demo %}<details class="report-control"><summary>Report profile</summary><form method="post" action="{{ url_for('report_user', user_id=roommate.id) }}"><select name="reason" required><option value="">Choose a reason</option><option>Spam</option><option>Inappropriate content</option><option>Safety concern</option><option>Other</option></select><textarea name="details" placeholder="Optional details" rows="2"></textarea><button type="submit">Send report</button></form></details>{% endif %}
+                {% else %}<a class="save-link" href="{{ url_for('register') }}">Join to connect <span aria-hidden="true">↗</span></a>{% endif %}
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-state"><span>⌖</span><h2>No roommates found for these filters.</h2><p>Try another city, food preference, or budget.</p><a class="text-link" href="{{ url_for('find_roommates') }}">Clear filters →</a></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+
+{% extends "base.html" %}
+{% block title %}Roommate Match | Find your people, feel at home{% endblock %}
+{% block content %}
+<section class="hero-wrap" id="home">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> SHARED LIVING, BETTER MATCHED</p>
+        <h1>A good home starts with <em>good people.</em></h1>
+        <p class="hero-description">Find a flatmate who fits your everyday rhythm, then find a place that feels like yours.</p>
+        <div class="hero-actions"><a class="button" href="{{ url_for('find_roommates') }}">Meet your match <span aria-hidden="true">↗</span></a><a class="text-link" href="{{ url_for('properties') }}">Explore available homes <span aria-hidden="true">→</span></a></div>
+        <div class="hero-proof"><div class="proof-avatars"><img src="{{ image_source(roommates[0].avatar_url, roommates[0].gender) }}" alt=""><img src="{{ image_source(roommates[1].avatar_url, roommates[1].gender) }}" alt=""><img src="{{ image_source(roommates[2].avatar_url, roommates[2].gender) }}" alt=""></div><p><strong>{{ stats.members }} people</strong><br>making room for a better fit</p></div>
+    </div>
+    <div class="hero-visual">
+        <img class="hero-photo" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=88" alt="Sunlit shared apartment with a welcoming living room">
+        <div class="hero-photo-caption"><span class="caption-kicker">A PLACE TO LAND</span><strong>Find your kind of home.</strong><span>15 rooms open across 12 cities</span></div>
+        <div class="floating-note"><span class="note-icon">✳</span><span><strong>More than rent.</strong><br>Find your people, too.</span></div>
+    </div>
+</section>
+
+<section class="search-band" aria-label="Search available homes">
+    <form class="search-form" action="{{ url_for('properties') }}" method="get">
+        <label class="search-field"><span class="field-label">CITY OR LOCALITY</span><span class="field-input"><span aria-hidden="true">⌖</span><input type="search" name="location" placeholder="City or neighbourhood" aria-label="City or neighbourhood"></span></label>
+        <label class="search-field"><span class="field-label">MAX MONTHLY RENT</span><span class="field-input"><span aria-hidden="true">₹</span><select name="max_rent" aria-label="Maximum monthly rent"><option value="">Any budget</option><option value="10000">Up to ₹10,000</option><option value="15000">Up to ₹15,000</option><option value="20000">Up to ₹20,000</option><option value="30000">Up to ₹30,000</option></select></span></label>
+        <label class="search-field room-search-field"><span class="field-label">ROOM TYPE</span><span class="field-input"><select name="room_type" aria-label="Room type"><option value="">Any room</option><option value="Private">Private</option><option value="Shared">Shared</option></select></span></label>
+        <button class="button search-submit" type="submit">Search homes <span aria-hidden="true">↗</span></button>
+    </form>
+</section>
+
+<section class="stats-strip" aria-label="Roommate Match at a glance"><div><strong>{{ stats.members }}+</strong><span>people finding their fit</span></div><div><strong>{{ stats.homes }}</strong><span>approved home listings</span></div><div><strong>{{ stats.cities }}</strong><span>cities to call home</span></div><div><strong>24/7</strong><span>your search stays open</span></div></section>
+
+<section class="section-block people-section" id="roommates">
+    <div class="section-heading"><div><p class="eyebrow">A FEW GOOD PEOPLE</p><h2>Meet your next <em>flatmate.</em></h2><p class="section-intro">Different routines, shared values. Start with the people who feel right.</p></div><a class="text-link" href="{{ url_for('find_roommates') }}">Browse all 30 members <span aria-hidden="true">→</span></a></div>
+    <div class="people-grid">
+        {% for roommate in roommates %}
+        <article class="person-card">
+            <div class="person-image"><img src="{{ image_source(roommate.avatar_url, roommate.gender) }}" alt="Portrait of {{ roommate.name }}" loading="lazy"><span class="availability-dot">Open to match</span></div>
+            <div class="person-details"><div class="person-topline"><h3>{{ roommate.name }}</h3><span>{{ roommate.age }}</span></div><p class="person-role">{{ roommate.gender }} · {{ roommate.occupation }}</p><div class="person-meta"><span>⌖ {{ roommate.city }}</span><span>₹{{ '{:,}'.format(roommate.monthly_budget) }}/mo</span></div><div class="person-tags"><span>{{ roommate.food_preference }}</span><span>{{ roommate.sleeping_schedule }}</span></div>
+                {% if session.get('user_id') %}<form action="{{ url_for('toggle_favorite', item_type='roommate', item_id=roommate.id) }}" method="post"><button class="save-link" type="submit">Save profile <span aria-hidden="true">♡</span></button></form>{% else %}<a class="save-link" href="{{ url_for('register') }}">Get introduced <span aria-hidden="true">↗</span></a>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="popular-section"><div class="section-heading"><div><p class="eyebrow">START WITH A PLACE</p><h2>Popular <em>locations.</em></h2></div><a class="text-link" href="{{ url_for('properties') }}">Explore all homes →</a></div><div class="popular-location-grid">{% for location in popular_locations %}<a class="popular-location" href="{{ url_for('properties', location=location.city) }}"><span class="location-pin">⌖</span><span><strong>{{ location.city }}</strong><small>{{ location.listing_count }} available places</small></span><span class="location-arrow">↗</span></a>{% endfor %}</div></section>
+
+<section class="section-block homes-section" id="properties">
+    <div class="section-heading"><div><p class="eyebrow">ROOM TO GROW</p><h2>Homes with a little <em>more heart.</em></h2><p class="section-intro">Thoughtful shared spaces in neighbourhoods where life happens.</p></div><a class="text-link" href="{{ url_for('properties') }}">See all {{ stats.homes }} places <span aria-hidden="true">→</span></a></div>
+    <div class="home-grid">
+        {% for property in properties %}
+        <article class="home-card"><a class="home-image" href="{{ url_for('properties', location=property.city) }}"><img src="{{ property.image_url }}" alt="Interior of {{ property.title }}" loading="lazy"><span class="room-badge">{{ property.available_rooms }} room{% if property.available_rooms != 1 %}s{% endif %} open</span></a><div class="home-card-content"><p class="home-location">{{ property.city }} <span>·</span> {{ property.state }}</p><h3>{{ property.title }}</h3><div class="home-card-foot"><span>{{ property.bedrooms }} bedrooms</span><strong>₹{{ '{:,}'.format(property.monthly_rent) }}<small> / person / mo</small></strong></div></div></article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="values-section" id="how-it-works"><div class="values-image"><img src="https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=1200&q=85" alt="Friends sharing a bright, relaxed home" loading="lazy"><span class="image-label">MAKE ROOM FOR BETTER</span></div><div class="values-copy"><p class="eyebrow">A MORE HUMAN WAY TO SHARE</p><h2>Compatibility is in the <em>little things.</em></h2><p>Quiet mornings or late-night cooking? A tidy kitchen or a creative mess? We look beyond the rent to help you find a roommate whose everyday habits fit yours.</p><div class="value-points"><div><span>01</span><p><strong>Tell us what matters</strong><br>Your budget, routines and non-negotiables.</p></div><div><span>02</span><p><strong>See who fits</strong><br>Thoughtful matches, scored around your lifestyle.</p></div><div><span>03</span><p><strong>Find your place</strong><br>Explore real room openings in your area.</p></div></div><a class="button" href="{{ url_for('register') }}">Build your profile <span aria-hidden="true">↗</span></a></div></section>
+
+<section class="about-strip" id="about"><div><p class="eyebrow">ROOMMATE MATCH</p><h2>Because home is about <em>who's there.</em></h2></div><p>We bring people and places together with a little more thought. Our community of {{ stats.members }} sample and member profiles spans {{ stats.cities }} cities, with room to make your next move feel easier.</p></section>
+
+<section class="testimonials-section"><div class="section-heading"><div><p class="eyebrow">A LITTLE MORE AT HOME</p><h2>Good things happen when <em>people fit.</em></h2><p class="section-intro">A few stories from our sample community.</p></div></div><div class="testimonial-grid"><article class="testimonial"><span class="quote-mark">“</span><p>I found a flatmate with the same early-morning routine. The little details made all the difference.</p><div class="testimonial-person"><img src="{{ roommates[1].avatar_url }}" alt=""><span><strong>{{ roommates[1].name }}</strong><small>{{ roommates[1].city }} · sample member</small></span></div></article><article class="testimonial"><span class="quote-mark">“</span><p>Being able to compare budget and lifestyle before visiting saved me so much time.</p><div class="testimonial-person"><img src="{{ roommates[2].avatar_url }}" alt=""><span><strong>{{ roommates[2].name }}</strong><small>{{ roommates[2].city }} · sample member</small></span></div></article><article class="testimonial"><span class="quote-mark">“</span><p>The search felt more personal. I could see the kind of home and people I was looking for.</p><div class="testimonial-person"><img src="{{ roommates[3].avatar_url }}" alt=""><span><strong>{{ roommates[3].name }}</strong><small>{{ roommates[3].city }} · sample member</small></span></div></article></div></section>
+
+<section class="contact-strip" id="contact"><div><p class="eyebrow">LET'S TALK</p><h2>Questions? We're <em>right here.</em></h2></div><p>Tell us what you're looking for and our team will point you in the right direction.</p><a class="button button-light" href="mailto:support@roommatematch.com">Contact the team <span aria-hidden="true">↗</span></a></section>
+{% endblock %}

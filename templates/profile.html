@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Your profile | Roommate Match{% endblock %}
+{% block content %}
+<section class="profile-page">
+	<div class="page-heading">
+		<p class="eyebrow">THE DETAILS THAT MATTER</p>
+		<h1>Your living <em>profile.</em></h1>
+		<p>Help us find a roommate whose everyday habits feel like a natural fit.</p>
+	</div>
+	<div class="profile-progress"><div class="profile-avatar"><img src="{{ image_source(profile.avatar_url, profile.gender) if profile else image_source() }}" alt="Profile picture"></div><div class="progress-copy"><strong>{{ profile_completion }}% profile complete</strong><span>Complete your profile to get better roommate matches.</span><div class="progress-track"><progress max="100" value="{{ profile_completion }}">{{ profile_completion }}%</progress></div></div></div>
+	<form class="profile-form" method="post" enctype="multipart/form-data" action="{{ url_for('profile') }}">
+		<div class="form-section">
+			<div><p class="eyebrow">01 / ABOUT YOU</p><h2>The basics</h2></div>
+			<div class="profile-fields">
+				<label class="field-wide">Profile photo <span class="optional">JPG, PNG, or WebP</span><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+				<label>Age<input type="number" min="18" max="100" name="age" value="{{ profile.age if profile and profile.age else '' }}" required></label>
+				<label>Mobile number<input type="tel" name="phone" value="{{ phone }}" inputmode="tel" required></label>
+				<label>Gender<select name="gender"><option value="">Choose an option</option><option value="Male" {% if profile and profile.gender == 'Male' %}selected{% endif %}>Male</option><option value="Female" {% if profile and profile.gender == 'Female' %}selected{% endif %}>Female</option><option value="Non-binary" {% if profile and profile.gender == 'Non-binary' %}selected{% endif %}>Non-binary</option><option value="Prefer not to say" {% if not profile or profile.gender == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option></select></label>
+				<label>Occupation<input type="text" name="occupation" placeholder="e.g. Product designer" value="{{ profile.occupation if profile else '' }}"></label>
+				<label>City<input type="text" name="city" placeholder="e.g. Bengaluru" value="{{ profile.city if profile else '' }}" required></label>
+				<label>Religion <span class="optional">Optional</span><select name="religion"><option value="">Prefer not to share</option><option value="Hindu" {% if profile and profile.religion == 'Hindu' %}selected{% endif %}>Hindu</option><option value="Muslim" {% if profile and profile.religion == 'Muslim' %}selected{% endif %}>Muslim</option><option value="Christian" {% if profile and profile.religion == 'Christian' %}selected{% endif %}>Christian</option><option value="Sikh" {% if profile and profile.religion == 'Sikh' %}selected{% endif %}>Sikh</option><option value="Buddhist" {% if profile and profile.religion == 'Buddhist' %}selected{% endif %}>Buddhist</option><option value="Jain" {% if profile and profile.religion == 'Jain' %}selected{% endif %}>Jain</option><option value="Other" {% if profile and profile.religion == 'Other' %}selected{% endif %}>Other</option><option value="Prefer not to say" {% if profile and profile.religion == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option></select></label>
+				<label>Preferred roommate gender<select name="preferred_gender">{% for option in ['Any', 'Male', 'Female'] %}<option value="{{ option }}" {% if profile and profile.preferred_gender == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+				<label>Move-in date<input type="date" name="move_in_date" value="{{ profile.move_in_date if profile and profile.move_in_date else '' }}"></label>
+				<label class="field-wide">Health or accessibility notes <span class="optional">Optional and private</span><textarea name="health_notes" rows="3" placeholder="Share only what would help with a comfortable living arrangement.">{{ profile.health_notes if profile and profile.health_notes else '' }}</textarea><span class="form-note">Avoid including detailed medical information.</span></label>
+			</div>
+		</div>
+		<div class="form-section">
+			<div><p class="eyebrow">02 / YOUR SEARCH</p><h2>Where and what</h2></div>
+			<div class="profile-fields">
+				<label>Monthly budget (₹)<input type="number" name="monthly_budget" min="1" value="{{ profile.monthly_budget if profile and profile.monthly_budget else '' }}" required></label>
+				<label>Preferred area<input type="text" name="preferred_location" placeholder="Neighbourhood or city" value="{{ profile.preferred_location if profile else '' }}"></label>
+				<label>Food preference<select name="food_preference"><option>{{ profile.food_preference if profile and profile.food_preference else 'No preference' }}</option><option>Vegetarian</option><option>Anything</option><option>Vegan</option></select></label>
+				<label>Sleep schedule<select name="sleeping_schedule"><option>{{ profile.sleeping_schedule if profile and profile.sleeping_schedule else 'Flexible' }}</option><option>Early bird</option><option>Night owl</option><option>Flexible</option></select></label>
+				<label>Smoking preference<select name="smoking_preference"><option>{{ profile.smoking_preference if profile and profile.smoking_preference else 'Non-smoker' }}</option><option>Non-smoker</option><option>Social smoker</option><option>Smoker</option></select></label>
+				<label>Cleanliness style<select name="cleanliness_preference"><option>{{ profile.cleanliness_preference if profile and profile.cleanliness_preference else 'Tidy' }}</option><option>Very tidy</option><option>Tidy</option><option>Relaxed</option></select></label>
+				<label class="check-label profile-check"><input type="checkbox" name="work_from_home" {% if profile and profile.work_from_home %}checked{% endif %}><span>I work or study from home regularly</span></label>
+				<label class="field-wide">A little about you<textarea name="bio" rows="4" placeholder="What makes a shared home feel good to you?">{{ profile.bio if profile and profile.bio else '' }}</textarea></label>
+			</div>
+		</div>
+		<div class="profile-actions"><p>Your profile is only used to personalize roommate suggestions.</p><button class="button" type="submit">Save my profile <span aria-hidden="true">↗</span></button></div>
+	</form>
+</section>
+{% endblock %}

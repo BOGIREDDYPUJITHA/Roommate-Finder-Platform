@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Manage users | Roommate Match{% endblock %}
+{% block content %}
+<section class="admin-page"><div class="admin-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>People in the <em>community.</em></h1><p>Review and manage account access.</p></div><a class="text-link" href="{{ url_for('admin_dashboard') }}">← Admin overview</a></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>City</th><th>Action</th></tr></thead><tbody>{% for user in users %}<tr><td>{{ user.name }}</td><td>{{ user.email }}</td><td><span class="admin-status">{{ user.role }}</span></td><td>{{ user.city or '—' }}</td><td>{% if user.role != 'member' %}<form method="post" action="{{ url_for('admin_delete_user', user_id=user.id) }}" onsubmit="return confirm('Remove this account?')"><button class="admin-danger-button" type="submit">Remove</button></form>{% else %}<span class="admin-muted">Sample profile</span>{% endif %}</td></tr>{% else %}<tr><td colspan="5">No users found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

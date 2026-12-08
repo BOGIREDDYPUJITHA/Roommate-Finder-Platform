@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}List a home | Roommate Match{% endblock %}
+{% block content %}
+<section class="profile-page">
+    <div class="page-heading"><p class="eyebrow">FOR HOMEOWNERS</p><h1>List your <em>space.</em></h1><p>Add the details people need to find their next home. New listings are reviewed before going public.</p></div>
+    <form class="profile-form property-form" method="post" enctype="multipart/form-data">
+        <div class="form-section"><div><p class="eyebrow">01 / THE HOME</p><h2>Tell us about it</h2></div><div class="profile-fields">
+            <label class="field-wide">Listing title<input name="title" placeholder="Bright room near the metro" required></label>
+            <label>City<input name="city" placeholder="Bengaluru" required></label><label>State<input name="state" placeholder="Karnataka" required></label>
+            <label>Locality<input name="locality" placeholder="Indiranagar" required></label><label>Monthly rent (₹)<input type="number" name="monthly_rent" min="1" required></label>
+            <label>Security deposit (₹)<input type="number" name="deposit" min="0" value="0" required></label><label>Bedrooms<input type="number" name="bedrooms" min="1" required></label>
+            <label>Rooms available<input type="number" name="available_rooms" min="1" required></label><label>Available from<input type="date" name="available_from" required></label>
+            <label>Furnishing<select name="furnished"><option>Furnished</option><option>Unfurnished</option></select></label>
+            <label>Room type<select name="room_type"><option>Private</option><option>Shared</option></select></label>
+            <label>Gender preference<select name="gender_preference"><option>Any</option><option>Male</option><option>Female</option></select></label>
+            <label>Food preference<select name="food_preference"><option>Any</option><option>Vegetarian</option><option>Vegan</option></select></label>
+            <label class="field-wide">Description<textarea name="description" rows="4" placeholder="Describe the room, shared areas, and neighbourhood." required></textarea></label>
+            <div class="field-wide amenities-picker"><span class="field-label">AMENITIES</span><div class="amenity-options">{% for amenity in ['Wi-Fi', 'Kitchen', 'Laundry', 'Parking', 'Air conditioning', 'Security'] %}<label class="check-label"><input type="checkbox" name="amenities" value="{{ amenity }}"><span>{{ amenity }}</span></label>{% endfor %}</div></div>
+            <label class="field-wide">Property photos <span class="optional">Up to 8 JPG, PNG, or WebP images</span><input type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple required></label>
+        </div></div>
+        <div class="profile-actions"><p>Your property will stay private until an administrator approves it.</p><button class="button" type="submit">Submit for review <span aria-hidden="true">↗</span></button></div>
+    </form>
+</section>
+{% endblock %}
