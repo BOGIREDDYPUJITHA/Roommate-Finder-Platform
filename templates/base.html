@@ -31,13 +31,17 @@
                     <a class="nav-dashboard" href="{{ url_for('dashboard') }}">Dashboard</a>
                     {% if session.get('user_role') == 'owner' %}<a class="nav-dashboard" href="{{ url_for('create_property') }}">List a home</a>{% endif %}
                     {% if session.get('user_role') == 'admin' %}<a class="nav-dashboard" href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
-                    <form action="{{ url_for('logout') }}" method="post"><button class="nav-logout" type="submit">Log out</button></form>
-                {% else %}
-                    <a class="nav-login" href="{{ url_for('login') }}">Log in</a>
-                    <a class="button button-small" href="{{ url_for('register') }}">Join Roommate Match <span aria-hidden="true">↗</span></a>
                 {% endif %}
             </div>
         </nav>
+        <div class="header-account-action">
+            {% if session.get('user_id') %}
+                <form action="{{ url_for('logout') }}" method="post"><button class="button button-small header-logout" type="submit">Log out</button></form>
+            {% else %}
+                <a class="button button-small header-login" href="{{ url_for('login') }}">Log in</a>
+                <a class="button button-small header-register" href="{{ url_for('register') }}">Register</a>
+            {% endif %}
+        </div>
     </header>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
